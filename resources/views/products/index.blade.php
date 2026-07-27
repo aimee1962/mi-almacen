@@ -33,7 +33,7 @@
         <input type="hidden" name="direction" value="{{ request('direction', 'asc') }}">
     </form>
 
-    <!-- TABLA DE PRODUCTOS (SIN ID) -->
+    <!-- TABLA DE PRODUCTOS -->
     <div class="table-responsive">
         <table class="table table-striped table-bordered table-hover">
             <thead class="table-dark">
@@ -43,10 +43,7 @@
                         $currentDir = request('direction', 'asc');
                     @endphp
 
-                    {{-- Imagen --}}
                     <th>Imagen</th>
-
-                    {{-- Nombre --}}
                     <th>
                         <a href="{{ request()->fullUrlWithQuery(['sort' => 'name', 'direction' => ($currentSort == 'name' && $currentDir == 'asc') ? 'desc' : 'asc']) }}"
                             class="text-white text-decoration-none">
@@ -56,8 +53,6 @@
                             @endif
                         </a>
                     </th>
-
-                    {{-- Categoría (orden por nombre de categoría) --}}
                     <th>
                         <a href="{{ request()->fullUrlWithQuery(['sort' => 'category_name', 'direction' => ($currentSort == 'category_name' && $currentDir == 'asc') ? 'desc' : 'asc']) }}"
                             class="text-white text-decoration-none">
@@ -67,8 +62,6 @@
                             @endif
                         </a>
                     </th>
-
-                    {{-- Precio --}}
                     <th>
                         <a href="{{ request()->fullUrlWithQuery(['sort' => 'price', 'direction' => ($currentSort == 'price' && $currentDir == 'asc') ? 'desc' : 'asc']) }}"
                             class="text-white text-decoration-none">
@@ -78,8 +71,6 @@
                             @endif
                         </a>
                     </th>
-
-                    {{-- Stock --}}
                     <th>
                         <a href="{{ request()->fullUrlWithQuery(['sort' => 'stock', 'direction' => ($currentSort == 'stock' && $currentDir == 'asc') ? 'desc' : 'asc']) }}"
                             class="text-white text-decoration-none">
@@ -89,7 +80,7 @@
                             @endif
                         </a>
                     </th>
-
+                    <th>Unidad</th>
                     <th>Descripción</th>
                     <th class="text-center">Acciones</th>
                 </tr>
@@ -97,7 +88,6 @@
             <tbody>
                 @forelse($products as $product)
                     <tr>
-                        {{-- Imagen --}}
                         <td>
                             @if($product->image)
                                 <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" width="50"
@@ -108,11 +98,7 @@
                                 <span class="text-muted">Sin imagen</span>
                             @endif
                         </td>
-
-                        {{-- Nombre --}}
                         <td>{{ $product->name }}</td>
-
-                        {{-- Categoría --}}
                         <td>
                             @if($product->category)
                                 <span class="badge bg-info">{{ $product->category->name }}</span>
@@ -120,21 +106,20 @@
                                 <span class="text-muted">Sin categoría</span>
                             @endif
                         </td>
-
-                        {{-- Precio --}}
                         <td>${{ number_format($product->price, 2) }}</td>
-
-                        {{-- Stock --}}
                         <td>{{ $product->stock }}</td>
-
-                        {{-- Descripción --}}
+                        <td>{{ $product->unit->abbreviation ?? 'N/A' }}</td>
                         <td>{{ Str::limit($product->description, 30) }}</td>
-
-                        {{-- Acciones --}}
                         <td class="text-center">
+                            <!-- Botón VER -->
+                            <a href="{{ route('productos.show', $product->id) }}" class="btn btn-info btn-sm">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <!-- Botón EDITAR -->
                             <a href="{{ route('productos.edit', $product->id) }}" class="btn btn-warning btn-sm">
                                 <i class="fas fa-edit"></i>
                             </a>
+                            <!-- Botón ELIMINAR -->
                             <form action="{{ route('productos.destroy', $product->id) }}" method="POST"
                                 style="display:inline-block;">
                                 @csrf
@@ -147,14 +132,14 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="text-center">No hay productos registrados.</td>
+                        <td colspan="8" class="text-center">No hay productos registrados.</td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 
-    <!-- PAGINACIÓN PERSONALIZADA -->
+    <!-- PAGINACIÓN PERSONALIZADA (Solo "Anterior" y "Siguiente") -->
     <div class="d-flex justify-content-center mt-4">
         <div class="d-flex justify-content-between align-items-center" style="gap: 20px;">
             <div>

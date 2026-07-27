@@ -14,13 +14,24 @@ class Product extends Model
         'price',
         'stock',
         'description',
+        'category_id',
         'image',
-        'category_id', 
+        'unit_id', // <-- asegúrate de que esté aquí
     ];
 
-    // Relación: Un producto pertenece a una categoría
+    // Relación con Categoría
     public function category()
     {
         return $this->belongsTo(Category::class);
+    }
+
+    // Relación con Unidad de medida (NUEVA)
+    public function unit()
+    {
+        return $this->belongsTo(Unit::class);
+    }
+    public function stockMovements()
+    {
+        return $this->hasMany(StockMovement::class);
     }
 }

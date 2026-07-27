@@ -59,10 +59,15 @@
             <table class="table table-striped">
                 <thead>
                     <tr>
+                    <tr>
                         <th>ID</th>
                         <th>Nombre</th>
                         <th>Categoría</th>
                         <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Unidad</th>
+                    </tr>
+
                     </tr>
                 </thead>
                 <tbody>
@@ -71,10 +76,14 @@
                             <td>{{ $product->id }}</td>
                             <td>{{ $product->name }}</td>
                             <td>{{ $product->category->name ?? 'Sin categoría' }}</td>
-                            <td>${{ number_format($product->price, 2) }}</td>
+                            <td>${{ number_format($product->price, 2) }}</td> <!-- Precio -->
+                            <td>{{ $product->stock }}</td> <!-- Stock -->
+                            <td>{{ $product->unit->abbreviation ?? 'N/A' }}</td> <!-- Unidad -->
                         </tr>
                     @empty
-                        <tr><td colspan="4">No hay productos registrados.</td></tr>
+                        <tr>
+                            <td colspan="4">No hay productos registrados.</td>
+                        </tr>
                     @endforelse
                 </tbody>
             </table>
@@ -113,7 +122,7 @@
                     responsive: true,
                     plugins: {
                         legend: {
-                            onClick: function(e, legendItem, legend) {
+                            onClick: function (e, legendItem, legend) {
                                 const index = legendItem.datasetIndex;
                                 const ci = legend.chart;
                                 const meta = ci.getDatasetMeta(index);

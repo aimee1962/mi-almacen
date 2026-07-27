@@ -28,12 +28,26 @@
                                 @error('price') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
 
-                            <!-- STOCK (NUEVO) -->
+                            <!-- Stock -->
                             <div class="col-md-3 mb-3">
                                 <label for="stock" class="form-label">Stock (Cantidad)</label>
                                 <input type="number" class="form-control @error('stock') is-invalid @enderror" id="stock" name="stock" value="{{ old('stock', 0) }}" min="0" required>
                                 @error('stock') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
+                        </div>
+
+                        <!-- UNIDAD DE MEDIDA -->
+                        <div class="mb-3">
+                            <label for="unit_id" class="form-label">Unidad de medida</label>
+                            <select class="form-select @error('unit_id') is-invalid @enderror" id="unit_id" name="unit_id">
+                                <option value="">Seleccionar unidad</option>
+                                @foreach($units as $unit)
+                                    <option value="{{ $unit->id }}" {{ old('unit_id') == $unit->id ? 'selected' : '' }}>
+                                        {{ $unit->name }} ({{ $unit->abbreviation }})
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('unit_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
                         <!-- Categoría -->
