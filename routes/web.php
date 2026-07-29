@@ -20,23 +20,30 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // 📦 PRODUCTOS (CRUD completo)
-    Route::resource('productos', ProductController::class);
-    Route::get('/productos/exportar', [ProductController::class, 'exportCsv'])->name('productos.export');
+    Route::resource('products', ProductController::class);
+    Route::get('products/exportar', [ProductController::class, 'exportCsv'])->name('products.export');
+
+    // ✅ RUTAS DE STOCK (CORREGIDAS)
+    Route::get('products/low-stock', [ProductController::class, 'lowStock'])->name('products.low-stock');
+    Route::get('products/high-stock', [ProductController::class, 'highStock'])->name('products.high-stock');
+    Route::get('products/filter-stock', [ProductController::class, 'filterByStock'])->name('products.filter-stock');
 
     // 🏷️ CATEGORÍAS (CRUD completo)
     Route::resource('categorias', CategoryController::class);
 
-    // 📦 MOVIMIENTOS DE STOCK (Nuevo módulo)
+    // 📦 MOVIMIENTOS DE STOCK
     Route::get('/movimientos', [StockMovementController::class, 'index'])->name('movimientos.index');
     Route::get('/movimientos/entrada', [StockMovementController::class, 'createEntrada'])->name('movimientos.entrada');
     Route::get('/movimientos/salida', [StockMovementController::class, 'createSalida'])->name('movimientos.salida');
     Route::post('/movimientos', [StockMovementController::class, 'store'])->name('movimientos.store');
 
-    Route::get('/productos/{id}', [ProductController::class, 'show'])->name('productos.show');
-
 });
 
 // ========================================
-// RUTAS DE AUTENTICACIÓN (generadas por Breeze)
+// RUTAS DE AUTENTICACIÓN
 // ========================================
 require __DIR__ . '/auth.php';
+
+// AGREGAR AL FINAL DEL ARCHIVO (fuera del middleware)
+Route::get('/stock-bajo', [ProductController::class, 'lowStock'])->name('stock.bajo');
+Route::get('/stock-alto', [ProductController::class, 'highStock'])->name('stock.alto');

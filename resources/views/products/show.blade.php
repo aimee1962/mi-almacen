@@ -1,79 +1,61 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="es">
 
-@section('title', 'Detalle de Producto')
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del Producto</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
 
-@section('content')
-    <div class="row">
-        <!-- Columna izquierda: Datos del producto -->
-        <div class="col-md-4">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h4><i class="fas fa-box"></i> {{ $product->name }}</h4>
+<body>
+    <div class="container mt-5">
+        <h1 class="mb-4">📋 Detalle del Producto</h1>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Nombre</h5>
+                        <p>{{ $product->name }}</p>
+
+                        <h5>Precio</h5>
+                        <p>${{ number_format($product->price, 2) }}</p>
+
+                        <h5>Stock</h5>
+                        <p><span
+                                class="badge @if($product->stock <= $product->min_stock) bg-danger @elseif($product->stock >= $product->max_stock) bg-success @else bg-secondary @endif">{{ $product->stock }}</span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Stock Mínimo</h5>
+                        <p>{{ $product->min_stock ?? 'No definido' }}</p>
+
+                        <h5>Stock Máximo</h5>
+                        <p>{{ $product->max_stock ?? 'No definido' }}</p>
+
+                        <h5>Categoría</h5>
+                        <p>{{ $product->category->name ?? 'Sin categoría' }}</p>
+
+                        <h5>Unidad</h5>
+                        <p>{{ $product->unit->name ?? 'Sin unidad' }}</p>
+                    </div>
                 </div>
-                <div class="card-body">
-                    @if($product->image)
-                        <img src="{{ asset('storage/' . $product->image) }}" class="img-fluid mb-3" alt="{{ $product->name }}">
-                    @else
-                        <div class="alert alert-secondary">Sin imagen</div>
-                    @endif
 
-                    <p><strong>Categoría:</strong> {{ $product->category->name ?? 'N/A' }}</p>
-                    <p><strong>Unidad:</strong> {{ $product->unit->name ?? 'N/A' }}
-                        ({{ $product->unit->abbreviation ?? '' }})</p>
-                    <p><strong>Precio:</strong> ${{ number_format($product->price, 2) }}</p>
-                    <p><strong>Stock actual:</strong> {{ $product->stock }} {{ $product->unit->abbreviation ?? '' }}</p>
-                    <p><strong>Descripción:</strong> {{ $product->description ?? 'Sin descripción' }}</p>
-                    <p><strong>Fecha de creación:</strong> {{ $product->created_at->format('d/m/Y H:i') }}</p>
-                    <p><strong>Última actualización:</strong> {{ $product->updated_at->format('d/m/Y H:i') }}</p>
-                </div>
+                <h5>Descripción</h5>
+                <p>{{ $product->description ?? 'Sin descripción' }}</p>
+
+                @if($product->image)
+                    <h5>Imagen</h5>
+                    <img src="{{ asset('images/products/' . $product->image) }}" alt="Imagen" width="200">
+                @endif
             </div>
-        </div>
-
-        <!-- Columna derecha: Historial de movimientos -->
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header bg-secondary text-white">
-                    <h5><i class="fas fa-history"></i> Historial de Movimientos</h5>
-                </div>
-                <div class="card-body">
-                    <table class="table table-striped">
-                        <thead>
-                            <tr>
-                                <th>Fecha</th>
-                                <th>Tipo</th>
-                                <th>Cantidad</th>
-                                <th>Origen/Destino</th>
-                                <th>Usuario</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($product->stockMovements as $movement)
-                                <tr>
-                                    <td>{{ $movement->created_at->format('d/m/Y H:i') }}</td>
-                                    <td>
-                                        <span class="badge {{ $movement->type == 'entrada' ? 'bg-success' : 'bg-danger' }}">
-                                            {{ $movement->type == 'entrada' ? 'Entrada' : 'Salida' }}
-                                        </span>
-                                    </td>
-                                    <td>{{ $movement->quantity }}</td>
-                                    <td>
-                                        @if($movement->type == 'entrada')
-                                            {{ $movement->origin->nombre ?? 'N/A' }}
-                                        @else
-                                            {{ $movement->destination->nombre ?? 'N/A' }}
-                                        @endif
-                                    </td>
-                                    <td>{{ $movement->user->name ?? 'N/A' }}</td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5" class="text-center">No hay movimientos para este producto.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+            <div class="card-footer">
+                <a href="{{ route('products.edit', $product) }}" class="btn btn-warning">Editar</a>
+                <a href="{{ route('products.index') }}" class="btn btn-secondary">Volver</a>
             </div>
         </div>
     </div>
-@endsection
+</body>
+
+</html>

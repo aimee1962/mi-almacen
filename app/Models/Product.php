@@ -13,10 +13,12 @@ class Product extends Model
         'name',
         'price',
         'stock',
+        'min_stock',
+        'max_stock',
         'description',
         'category_id',
         'image',
-        'unit_id', // <-- asegúrate de que esté aquí
+        'unit_id',
     ];
 
     // Relación con Categoría
@@ -34,4 +36,6 @@ class Product extends Model
     {
         return $this->hasMany(StockMovement::class);
     }
+
+
 }

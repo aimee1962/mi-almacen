@@ -6,44 +6,21 @@ use App\Models\Product;
 use App\Models\Category;
 use App\Models\Unit;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
+    /**
+     * Display a listing of the resource.
+     */
     public function index()
     {
-        $search = request('search');
-        $sort = request('sort', 'id');
-        $direction = request('direction', 'asc');
-
-        $allowedSorts = ['id', 'name', 'price', 'stock', 'category_name'];
-        if (!in_array($sort, $allowedSorts)) {
-            $sort = 'id';
-        }
-
-        $query = Product::with(['category', 'unit']);
-
-        if ($search) {
-            $query->where('name', 'LIKE', "%{$search}%");
-        }
-
-        if ($sort === 'category_name') {
-            $query->join('categories', 'products.category_id', '=', 'categories.id')
-                ->orderBy('categories.name', $direction)
-                ->select('products.*');
-        } else {
-            $query->orderBy($sort, $direction);
-        }
-
-        $products = $query->paginate(5)->appends([
-            'search' => $search,
-            'sort' => $sort,
-            'direction' => $direction
-        ]);
-
+        $products = Product::with(['category', 'unit'])->get();
         return view('products.index', compact('products'));
     }
 
+    /**
+     * Show the form for creating a new resource.
+     */
     public function create()
     {
         $categories = Category::all();
@@ -51,95 +28,180 @@ class ProductController extends Controller
         return view('products.create', compact('categories', 'units'));
     }
 
+    /**
+     * Store a newly created resource in storage.
+     */
     public function store(Request $request)
     {
         $request->validate([
             'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
+            'min_stock' => 'nullable|integer|min:0',
+            'max_stock' => 'nullable|integer|min:0',
             'description' => 'nullable|string',
-            'category_id' => 'nullable|exists:categories,id',
-            'unit_id' => 'nullable|exists:units,id',
+            'category_id' => 'required|exists:categories,id',
+            'unit_id' => 'required|exists:units,id',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        $imagePath = null;
-        if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('products', 'public');
+        // Validación: max_stock debe ser mayor que min_stock
+        if ($request->min_stock !== null && $request->max_stock !== null) {
+            if ($request->max_stock <= $request->min_stock) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['max_stock' => 'El stock máximo debe ser mayor al stock mínimo.']);
+            }
         }
 
-        Product::create([
-            'name' => $request->name,
-            'price' => $request->price,
-            'stock' => $request->stock,
-            'description' => $request->description,
-            'category_id' => $request->category_id,
-            'unit_id' => $request->unit_id,
-            'image' => $imagePath,
-        ]);
+        // Procesar imagen si existe
+        $data = $request->all();
+        if ($request->hasFile('image')) {
+            $imageName = time() . '.' . $request->image->extension();
+            $request->image->move(public_path('images/products'), $imageName);
+            $data['image'] = $imageName;
+        }
 
-        return redirect()->route('productos.index')->with('success', 'Producto creado exitosamente.');
+        Product::create($data);
+
+        return redirect()
+            ->route('products.index')
+            ->with('success', 'Producto creado exitosamente.');
     }
 
-    public function edit($id)
+    /**
+     * Display the specified resource.
+     */
+    public function show(Product $product)
     {
-        $product = Product::findOrFail($id);
+        $product->load(['category', 'unit', 'stockMovements']);
+        return view('products.show', compact('product'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(Product $product)
+    {
         $categories = Category::all();
         $units = Unit::all();
         return view('products.edit', compact('product', 'categories', 'units'));
     }
 
-    public function update(Request $request, $id)
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, Product $product)
     {
-        $product = Product::findOrFail($id);
-
         $request->validate([
             'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
+            'min_stock' => 'nullable|integer|min:0',
+            'max_stock' => 'nullable|integer|min:0',
             'description' => 'nullable|string',
-            'category_id' => 'nullable|exists:categories,id',
-            'unit_id' => 'nullable|exists:units,id',
+            'category_id' => 'required|exists:categories,id',
+            'unit_id' => 'required|exists:units,id',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        if ($request->hasFile('image')) {
-            if ($product->image) {
-                Storage::disk('public')->delete($product->image);
+        // Validación: max_stock debe ser mayor que min_stock
+        if ($request->min_stock !== null && $request->max_stock !== null) {
+            if ($request->max_stock <= $request->min_stock) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['max_stock' => 'El stock máximo debe ser mayor al stock mínimo.']);
             }
-            $imagePath = $request->file('image')->store('products', 'public');
-        } else {
-            $imagePath = $product->image;
         }
 
-        $product->update([
-            'name' => $request->name,
-            'price' => $request->price,
-            'stock' => $request->stock,
-            'description' => $request->description,
-            'category_id' => $request->category_id,
-            'unit_id' => $request->unit_id,
-            'image' => $imagePath,
-        ]);
+        $data = $request->all();
 
-        return redirect()->route('productos.index')->with('success', 'Producto actualizado correctamente.');
+        // Procesar imagen si se sube una nueva
+        if ($request->hasFile('image')) {
+            // Eliminar imagen anterior si existe
+            if ($product->image && file_exists(public_path('images/products/' . $product->image))) {
+                unlink(public_path('images/products/' . $product->image));
+            }
+
+            $imageName = time() . '.' . $request->image->extension();
+            $request->image->move(public_path('images/products'), $imageName);
+            $data['image'] = $imageName;
+        }
+
+        $product->update($data);
+
+        return redirect()
+            ->route('products.index')
+            ->with('success', 'Producto actualizado exitosamente.');
     }
 
-    public function destroy($id)
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Product $product)
     {
-        $product = Product::findOrFail($id);
-        if ($product->image) {
-            Storage::disk('public')->delete($product->image);
+        // Eliminar imagen si existe
+        if ($product->image && file_exists(public_path('images/products/' . $product->image))) {
+            unlink(public_path('images/products/' . $product->image));
         }
+
         $product->delete();
 
-        return redirect()->route('productos.index')->with('success', 'Producto eliminado.');
+        return redirect()
+            ->route('products.index')
+            ->with('success', 'Producto eliminado exitosamente.');
     }
-    public function show($id)
-    {
-        $product = Product::with(['category', 'unit', 'stockMovements.user', 'stockMovements.origin', 'stockMovements.destination'])
-            ->findOrFail($id);
 
-        return view('products.show', compact('product'));
+    /**
+     * Productos con stock bajo (stock <= min_stock)
+     */
+    /**
+     * Productos con stock bajo (stock <= min_stock)
+     */
+    public function lowStock()
+    {
+        $products = Product::with(['category', 'unit'])
+            ->whereNotNull('min_stock')
+            ->whereColumn('stock', '<=', 'min_stock')
+            ->get();
+
+        return view('products.low-stock', compact('products'));
+    }
+
+    /**
+     * Productos con stock alto (stock >= max_stock)
+     */
+    public function highStock()
+    {
+        $products = Product::with(['category', 'unit'])
+            ->whereNotNull('max_stock')
+            ->whereColumn('stock', '>=', 'max_stock')
+            ->get();
+
+        return view('products.high-stock', compact('products'));
+    }
+    /**
+     * Filtrar productos por rango de stock
+     */
+    public function filterByStock(Request $request)
+    {
+        $request->validate([
+            'min' => 'nullable|integer|min:0',
+            'max' => 'nullable|integer|min:0',
+        ]);
+
+        $query = Product::with(['category', 'unit']);
+
+        if ($request->has('min') && $request->min !== null) {
+            $query->where('stock', '>=', $request->min);
+        }
+
+        if ($request->has('max') && $request->max !== null) {
+            $query->where('stock', '<=', $request->max);
+        }
+
+        $products = $query->get();
+
+        return view('products.filter-stock', compact('products'));
     }
 }

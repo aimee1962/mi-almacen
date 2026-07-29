@@ -2,11 +2,18 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class PuntoVenta extends Model
 {
-    protected $table = 'puntos_venta'; // <-- ESPECIFICA EL NOMBRE DE LA TABLA
+    use HasFactory;
 
-    protected $fillable = ['nombre', 'ubicacion'];
+    // Si la tabla se llama "puntos_venta" (con S)
+    protected $table = 'puntos_venta';  // ← Agrega esto si es necesario
+
+    protected $fillable = [
+        'nombre',
+        'ubicacion',
+    ];
 }

@@ -6,6 +6,9 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>📦 Movimientos de Stock</h1>
         <div>
+            <a href="{{ route('products.index') }}" class="btn btn-secondary me-2">
+                <i class="fas fa-arrow-left"></i> Volver a Productos
+            </a>
             <a href="{{ route('movimientos.entrada') }}" class="btn btn-success">
                 <i class="fas fa-arrow-down"></i> Nueva Entrada
             </a>

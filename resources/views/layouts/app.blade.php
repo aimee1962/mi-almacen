@@ -205,8 +205,7 @@
                 </a>
             </li>
             <li>
-                <a href="{{ route('productos.index') }}"
-                    class="{{ request()->routeIs('productos.*') ? 'active' : '' }}">
+                <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') ? 'active' : '' }}">
                     <i class="fas fa-box"></i> Productos
                 </a>
             </li>
@@ -248,12 +247,6 @@
                     </span>
                 @endauth
             </div>
-            <li>
-                <a href="{{ route('movimientos.index') }}"
-                    class="{{ request()->routeIs('movimientos.*') ? 'active' : '' }}">
-                    <i class="fas fa-exchange-alt"></i> Movimientos
-                </a>
-            </li>
         </div>
 
         <!-- Contenido dinámico de cada página -->
